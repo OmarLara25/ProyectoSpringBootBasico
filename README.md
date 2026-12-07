@@ -49,7 +49,7 @@ src/
 1.  Clonar el repositorio:
 
 ``` bash
-git clone https://github.com/spcruzaley/ProyectoSpringBootBasico.git
+git clone https://github.com/OmarLara25/ProyectoSpringBootBasico.git
 ```
 
 2.  Entrar al directorio del proyecto:
