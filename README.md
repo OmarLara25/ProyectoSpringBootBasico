@@ -1,254 +1,398 @@
-Sistema de Inventario - Spring Boot + JPA
+# Módulo 63 - Sistema de Inventario con Spring Boot y JPA
 
-Proyecto desarrollado como parte de la Práctica 63 del curso Profesión Desarrollador Full Stack Java de EBAC.
+## Descripción
 
-El objetivo es implementar una aplicación Java utilizando Spring Boot y JPA para administrar productos mediante operaciones CRUD (Create, Read, Update, Delete).
+Proyecto desarrollado como parte de la **Práctica 63** del curso **Profesión Desarrollador Full Stack Java de EBAC**.
 
-Tecnologías utilizadas
+El objetivo es implementar una aplicación Java utilizando Spring Boot y Spring Data JPA para administrar productos mediante operaciones CRUD (Crear, Consultar, Actualizar y Eliminar).
 
-Java 17
+La aplicación permite gestionar un inventario de productos a través de una API REST y utilizar dos motores de bases de datos:
 
-Spring Boot 4.2.0
+- **H2:** base de datos persistente en archivos, utilizada como configuración predeterminada.
+- **MySQL:** base de datos relacional utilizada para realizar pruebas y administrar los registros mediante Adminer.
 
-Spring Data JPA
+La aplicación permite cambiar entre ambas bases de datos mediante perfiles de configuración de Spring Boot, sin modificar las clases Java ni la lógica de negocio.
 
-Hibernate
+## Tecnologías utilizadas
 
-H2 Database
+- Java 17
+- Spring Boot 4.2.0
+- Spring Data JPA
+- Hibernate
+- H2 Database
+- MySQL
+- MySQL Connector/J
+- Maven
+- Lombok
+- IntelliJ IDEA
+- Postman
+- Docker
+- Adminer
 
-Maven
+## Estructura del proyecto
 
-Lombok
-
-IntelliJ IDEA
-
-Postman
-
-Arquitectura del proyecto
-
-El proyecto utiliza una arquitectura por capas para separar las responsabilidades de la aplicación.
-
-src/main/java/com/ebac/inventario/
+```text
+inventario/
 │
-├── InventarioApplication.java
+├── src/
+│   ├── main/
+│   │   ├── java/
+│   │   │   └── com/ebac/inventario/
+│   │   │       │
+│   │   │       ├── controller/
+│   │   │       │   └── ProductoController.java
+│   │   │       │
+│   │   │       ├── entity/
+│   │   │       │   └── Producto.java
+│   │   │       │
+│   │   │       ├── repository/
+│   │   │       │   └── ProductoRepository.java
+│   │   │       │
+│   │   │       ├── service/
+│   │   │       │   └── ProductoService.java
+│   │   │       │
+│   │   │       └── InventarioApplication.java
+│   │   │
+│   │   └── resources/
+│   │       ├── application.properties
+│   │       └── application-mysql.properties
+│   │
+│   └── test/
 │
-├── entity/
-│   └── Producto.java
+├── data/
+│   └── Base de datos local H2
 │
-├── repository/
-│   └── ProductoRepository.java
-│
-├── service/
-│   └── ProductoService.java
-│
-└── controller/
-└── ProductoController.java
+├── .gitignore
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
+└── README.md
+```
 
-Descripción de las capas
+## Arquitectura de la aplicación
 
-Capa
+El proyecto utiliza una arquitectura organizada por capas para separar las responsabilidades:
 
-Responsabilidad
+### Entity
 
-Entity
+**Producto.java**
 
-Representa las entidades relacionadas con las tablas de la base de datos.
+Representa la entidad que se almacena en la tabla `productos`.
 
-Repository
+Atributos:
 
-Gestiona el acceso y las operaciones de persistencia mediante JpaRepository.
+| Campo | Tipo de dato | Descripción |
+|---|---|---|
+| id | Long | Identificador del producto |
+| nombre | String | Nombre del producto |
+| descripcion | String | Descripción del producto |
+| precio | BigDecimal | Precio del producto |
+| stock | Integer | Cantidad disponible |
+| categoria | String | Categoría del producto |
 
-Service
+### Repository
 
-Contiene la lógica de negocio y las operaciones CRUD.
+**ProductoRepository.java**
 
-Controller
+Interfaz que extiende de `JpaRepository<Producto, Long>`.
 
-Expone los endpoints REST para interactuar con la aplicación.
+Permite utilizar los métodos de persistencia proporcionados por Spring Data JPA para realizar operaciones CRUD sin necesidad de implementar manualmente las consultas SQL básicas.
 
-Base de datos
+### Service
 
-Se utiliza H2 Database en modo archivo para conservar la información incluso después de detener y reiniciar la aplicación.
+**ProductoService.java**
 
-Configuración:
+Contiene la lógica de negocio y utiliza el repositorio para ejecutar las operaciones de consulta, registro, actualización y eliminación de productos.
 
-Motor: H2 Database.
+### Controller
 
-Base de datos: inventario_db.
+**ProductoController.java**
 
-Tabla: productos.
+Expone los endpoints REST para permitir que los clientes interactúen con el inventario mediante solicitudes HTTP.
 
-Usuario: sa.
+## Funcionalidades CRUD
 
-Contraseña: vacía (configuración local de práctica).
+La API permite realizar las siguientes operaciones:
 
-La base de datos se almacena en la carpeta data/.
+| Método HTTP | Endpoint | Descripción |
+|---|---|---|
+| GET | `/api/productos` | Consultar todos los productos |
+| GET | `/api/productos/{id}` | Consultar un producto por ID |
+| POST | `/api/productos` | Registrar un producto |
+| PUT | `/api/productos/{id}` | Actualizar un producto |
+| DELETE | `/api/productos/{id}` | Eliminar un producto |
 
-Estructura de la tabla productos
+## Configuración de las bases de datos
 
-Campo
+La aplicación permite trabajar con dos motores de bases de datos mediante perfiles de Spring Boot.
 
-Tipo
+### 1. H2 Database
 
-id
+H2 es la base de datos configurada de manera predeterminada.
 
-BIGINT
+Se utiliza una base de datos persistente almacenada en archivos dentro del directorio `data`, evitando perder los registros al detener la aplicación.
 
-nombre
+Archivo de configuración:
 
-VARCHAR(100)
+`src/main/resources/application.properties`
 
-descripcion
+```properties
+spring.application.name=inventario
 
-VARCHAR(500)
+# Configuración de H2 - Base de datos persistente
+spring.datasource.url=jdbc:h2:file:./data/inventario_db;DB_CLOSE_ON_EXIT=FALSE
+spring.datasource.driver-class-name=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=
 
-precio
 
-DECIMAL(10,2)
 
-stock
+# Configuración JPA / Hibernate
+spring.jpa.database-platform=org.hibernate.dialect.H2Dialect
+spring.jpa.hibernate.ddl-auto=update
 
-INTEGER
 
-categoria
+# Mostrar consultas SQL
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
 
-VARCHAR(80)
 
-Hibernate administra la creación y actualización de la estructura mediante la configuración JPA.
+# Consola H2
+spring.h2.console.enabled=true
+spring.h2.console.path=/h2-console
 
-Funcionalidades CRUD
+# Puerto del servidor
+server.port=8888
+```
 
-La aplicación permite registrar, consultar, actualizar y eliminar productos.
+**Acceso a la consola H2:**
 
-Método HTTP
-
-Endpoint
-
-Descripción
-
-GET
-
-/api/productos
-
-Obtener todos los productos.
-
-GET
-
-/api/productos/{id}
-
-Obtener un producto por su identificador.
-
-POST
-
-/api/productos
-
-Registrar un nuevo producto.
-
-PUT
-
-/api/productos/{id}
-
-Actualizar un producto existente.
-
-DELETE
-
-/api/productos/{id}
-
-Eliminar un producto.
-
-Ejemplos de peticiones
-
-Registrar producto (POST)
-
-{
-"nombre": "Laptop Lenovo",
-"descripcion": "Laptop para desarrollo de software",
-"precio": 15000.00,
-"stock": 10,
-"categoria": "Computadoras"
-}
-
-Consultar todos los productos (GET)
-
-GET /api/productos
-
-Consultar producto por ID (GET)
-
-GET /api/productos/1
-
-Actualizar producto (PUT)
-
-PUT /api/productos/1
-
-{
-"nombre": "Laptop Lenovo ThinkPad",
-"descripcion": "Laptop para desarrollo Java",
-"precio": 18000.00,
-"stock": 15,
-"categoria": "Computadoras"
-}
-
-Eliminar producto (DELETE)
-
-DELETE /api/productos/1
-
-Configuración y ejecución
-
-Requisitos previos
-
-JDK 17 o superior.
-
-IntelliJ IDEA o cualquier IDE compatible con Java.
-
-Maven (opcional si se utiliza Maven Wrapper).
-
-1. Clonar el repositorio
-
-git clone URL_DE_TU_REPOSITORIO
-
-2. Entrar al proyecto
-
-cd inventario
-
-3. Ejecutar la aplicación
-
-En Windows:
-
-mvnw.cmd spring-boot:run
-
-En Linux o macOS:
-
-./mvnw spring-boot:run
-
-4. Acceder a la aplicación
-
-La API estará disponible localmente en:
-
-http://localhost:8888/api/productos
-
-El puerto corresponde a la configuración local del proyecto y puede modificarse en application.properties.
-
-5. Acceder a H2 Console
-
-http://localhost:8888/h2-console
+`http://localhost:8888/h2-console`
 
 Datos de conexión:
 
-JDBC URL: jdbc:h2:file:./data/inventario_db
-User: sa
-Password: (vacío)
+| Parámetro | Valor |
+|---|---|
+| JDBC URL | `jdbc:h2:file:./data/modulo63` |
+| User Name | `sa` |
+| Password | Vacío |
+| Driver Class | `org.h2.Driver` |
 
-Herramientas de prueba
+**Iniciar la aplicación con H2:**
 
-Se utilizó Postman para comprobar los diferentes endpoints y verificar las operaciones CRUD.
+Desde IntelliJ IDEA, ejecutar la clase `InventarioApplication` sin activar ningún perfil adicional.
 
-También se realizaron consultas directamente en H2 Console para comprobar los registros almacenados.
+También se puede iniciar desde la terminal:
 
+```bash
+.\mvnw.cmd spring-boot:run
+```
 
-Autor
+### 2. MySQL
 
-Proyecto desarrollado como parte de la formación Profesión Desarrollador Full Stack Java - EBAC.
+MySQL se utiliza como una segunda alternativa para almacenar y consultar los productos.
 
-Repositorio: GitHub
+La conexión se administra mediante un archivo independiente de configuración.
 
-Práctica: Módulo 63 - Spring Boot + JPA
+Archivo:
+
+`src/main/resources/application-mysql.properties`
+
+```properties
+spring.application.name=inventario
+
+# Configuración MySQL
+spring.datasource.url=jdbc:mysql://localhost:3306/modulo63?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.datasource.username=root
+spring.datasource.password=root
+
+# Hibernate / JPA
+spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect
+spring.jpa.hibernate.ddl-auto=update
+
+# Consultas SQL
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+
+server.port=8888
+```
+
+**Importante:** sustituir `TU_PASSWORD` por la contraseña configurada para el usuario MySQL.
+
+#### Crear la base de datos
+
+Antes de iniciar la aplicación, crear la base de datos en MySQL:
+
+```sql
+CREATE DATABASE modulo63
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+```
+
+La administración de MySQL se realiza mediante Adminer.
+
+Acceso:
+
+`http://localhost:8080`
+
+La aplicación utiliza la conexión local de MySQL mediante el puerto `3306`.
+
+#### Activar el perfil MySQL
+
+Para utilizar MySQL es necesario activar el perfil `mysql` de Spring Boot.
+
+**Desde IntelliJ IDEA:**
+
+1. Abrir Run → Edit Configurations.
+2. Seleccionar `InventarioApplication`.
+3. Localizar el campo Active profiles.
+4. Escribir `mysql`.
+5. Guardar los cambios con Apply y OK.
+6. Ejecutar la aplicación.
+
+**Desde la terminal:**
+
+```bash
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=mysql"
+```
+
+Con este perfil Spring Boot utiliza `application-mysql.properties` en lugar de la configuración predeterminada de H2.
+
+### 3. Cambiar entre H2 y MySQL
+
+| Característica | H2 | MySQL |
+|---|---|---|
+| Archivo de configuración | `application.properties` | `application-mysql.properties` |
+| Perfil | Predeterminado | `mysql` |
+| Base de datos | `modulo63` | `inventario_db` |
+| Puerto de aplicación | 8888 | 8888 |
+| Administración | Consola H2 | Adminer |
+| Persistencia | Archivo local | Servidor MySQL |
+
+**Para utilizar H2:** ejecutar la aplicación sin activar perfiles.
+
+**Para utilizar MySQL:** activar el perfil `mysql`.
+
+Ambas configuraciones utilizan las mismas entidades, repositorios, servicios y controladores. Spring Data JPA y Hibernate se encargan de interactuar con el motor de base de datos seleccionado.
+
+## Ejecución del proyecto
+
+### Requisitos previos
+
+- Java 17 o superior compatible con el proyecto.
+- Maven.
+- IntelliJ IDEA.
+- Docker, si se utiliza MySQL mediante contenedores.
+- MySQL y Adminer, para las pruebas con este motor.
+
+### Iniciar el proyecto
+
+1. Clonar el repositorio:
+
+```bash
+git clone https://github.com/OmarLara25/ProyectoSpringBootBasico.git
+```
+
+2. Entrar al directorio:
+
+```bash
+cd ProyectoSpringBootBasico
+```
+
+3. Cambiar a la rama correspondiente:
+
+```bash
+git checkout modulo63
+```
+
+4. Abrir el proyecto en IntelliJ IDEA.
+
+5. Cargar las dependencias Maven.
+
+6. Configurar la base de datos que se desea utilizar.
+
+7. Ejecutar `InventarioApplication.java`.
+
+## Pruebas con Postman
+
+La API REST se encuentra disponible en:
+
+`http://localhost:8888`
+
+### Consultar todos los productos
+
+```http
+GET http://localhost:8888/api/productos
+```
+
+### Consultar un producto por ID
+
+```http
+GET http://localhost:8888/api/productos/1
+```
+
+### Registrar un producto
+
+```http
+POST http://localhost:8888/api/productos
+Content-Type: application/json
+```
+
+```json
+{
+    "nombre": "Laptop Lenovo",
+    "descripcion": "Laptop para desarrollo Java",
+    "precio": 15000.00,
+    "stock": 5,
+    "categoria": "Computadoras"
+}
+```
+
+### Actualizar un producto
+
+```http
+PUT http://localhost:8888/api/productos/1
+Content-Type: application/json
+```
+
+```json
+{
+    "nombre": "Laptop Lenovo ThinkPad",
+    "descripcion": "Laptop actualizada para desarrollo",
+    "precio": 16500.00,
+    "stock": 8,
+    "categoria": "Computadoras"
+}
+```
+
+### Eliminar un producto
+
+```http
+DELETE http://localhost:8888/api/productos/1
+```
+
+## Objetivos de aprendizaje
+
+Durante el desarrollo de esta práctica se trabajó con:
+
+- Implementación de entidades mediante JPA.
+- Mapeo de clases Java hacia tablas relacionales.
+- Uso de Spring Data JPA y JpaRepository.
+- Implementación de operaciones CRUD.
+- Separación de responsabilidades mediante Controller, Service, Repository y Entity.
+- Configuración de Hibernate.
+- Persistencia de información con H2.
+- Conexión y administración de MySQL.
+- Uso de perfiles de Spring Boot para alternar motores de bases de datos.
+- Pruebas de endpoints REST utilizando Postman.
+
+## Autor
+
+Proyecto desarrollado como parte del curso **Profesión Desarrollador Full Stack Java de EBAC**.
+
+**Práctica:** Módulo 63 - Sistema de Inventario con Spring Boot y JPA.
+
+**Repositorio:** https://github.com/OmarLara25/ProyectoSpringBootBasico
+
+**Rama:** `modulo63`
