@@ -1,4 +1,4 @@
-package com.ebac.inventario;
+package com.ebac.m63.inventario;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

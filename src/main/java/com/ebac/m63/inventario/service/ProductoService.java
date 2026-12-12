@@ -1,7 +1,7 @@
-package com.ebac.inventario.service;
+package com.ebac.m63.inventario.service;
 
-import com.ebac.inventario.entity.Producto;
-import com.ebac.inventario.repository.ProductoRepository;
+import com.ebac.m63.inventario.entity.Producto;
+import com.ebac.m63.inventario.repository.ProductoRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

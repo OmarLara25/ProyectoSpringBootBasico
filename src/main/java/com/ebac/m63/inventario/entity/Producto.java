@@ -1,4 +1,4 @@
-package com.ebac.inventario.entity;
+package com.ebac.m63.inventario.entity;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import jakarta.persistence.*;

@@ -1,10 +1,9 @@
-package com.ebac.inventario.controller;
+package com.ebac.m63.inventario.controller;
 
-import com.ebac.inventario.entity.Producto;
-import com.ebac.inventario.service.ProductoService;
+import com.ebac.m63.inventario.entity.Producto;
+import com.ebac.m63.inventario.service.ProductoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Repository;
 import org.springframework.web.bind.annotation.*;
 
 
